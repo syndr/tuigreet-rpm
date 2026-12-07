@@ -1,0 +1,6 @@
+# Local build output
+/out/
+*.src.rpm
+*.rpm
+*.tar.gz
+*.tar.xz
