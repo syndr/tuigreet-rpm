@@ -18,11 +18,22 @@ Differences from Fedora's package:
 
 ## Layout
 
-- `tuigreet.spec` - the package
+- `tuigreet.spec` - the tuigreet package
+- `greetd/` - greetd for EL 9 / EL 10, adapted from Fedora's package (EPEL
+  ships no greetd, and tuigreet requires it). Build it for EPEL chroots only;
+  Fedora has its own greetd.
 - `make-srpm.sh` - downloads and verifies the upstream tarball, vendors the
   crates, builds the SRPM (the only step that needs network)
 - `sources.sha256` - checksum of the upstream tarball
 - `.copr/Makefile` - COPR "make srpm" entry point
+
+## COPR setup
+
+- `tuigreet`: spec file `tuigreet.spec`, all chroots.
+- `greetd`: spec file `greetd/greetd.spec`, **EPEL chroots only**.
+
+Both use source type SCM with build method `make srpm`. On EL, tuigreet needs
+greetd from this same COPR at install time.
 
 ## Build locally
 

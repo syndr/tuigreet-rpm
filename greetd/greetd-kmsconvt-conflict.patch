@@ -1,0 +1,27 @@
+From: Xi Ruoyao <xry111@xry111.site>
+Subject: [PATCH] systemd: add Conflicts with kmsconvt
+
+kmsconvt is a replacement for getty, so it will also conflict with gdm.
+Add Conflicts= for it like what plasmalogin and gdm have done.
+
+Submitted upstream: https://lists.sr.ht/~kennylevinsen/greetd-devel/patches/68742
+Carried by Fedora's greetd package as kmscon.patch.
+---
+ greetd.service | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/greetd.service b/greetd.service
+index 4fad1b0..03b20f2 100755
+--- a/greetd.service
++++ b/greetd.service
+@@ -1,8 +1,8 @@
+ [Unit]
+ Description=Greeter daemon
+ After=systemd-user-sessions.service plymouth-quit-wait.service
+-After=getty@tty1.service
+-Conflicts=getty@tty1.service
++After=getty@tty1.service kmsconvt@tty1.service
++Conflicts=getty@tty1.service kmsconvt@tty1.service
+ 
+ [Service]
+ Type=simple

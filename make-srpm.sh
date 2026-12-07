@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # =============================================================================
-# make-srpm.sh - generate the tuigreet source RPM.
+# make-srpm.sh - generate the source RPM for one of this repo's packages.
 #
 #   Usage: make-srpm.sh <spec-path> <outdir>
 #
@@ -10,8 +10,15 @@
 # sources.sha256, and vendors the crate tree from its Cargo.lock so the chroot
 # build can run offline.
 #
-# To package a new upstream release: bump Version (and reset Release) in
-# tuigreet.spec, replace the line in sources.sha256, add a changelog entry.
+# Packages (selected by the spec's Name):
+#   tuigreet.spec          github.com/tuigreet/tuigreet release tags
+#   greetd/greetd.spec     git.sr.ht/~kennylevinsen/greetd release tags (EL only)
+#
+# Files next to a spec in a subdirectory (patches, PAM files, ...) are copied
+# into SOURCES alongside the tarballs.
+#
+# To package a new upstream release: bump Version (and reset Release) in the
+# spec, replace its line in sources.sha256, add a changelog entry.
 # =============================================================================
 set -euo pipefail
 
@@ -41,9 +48,20 @@ work="$(mktemp -d)"
 trap 'rm -rf "${work}"' EXIT
 mkdir -p "${work}/SOURCES" "${work}/src"
 
+case "${name}" in
+    tuigreet) url="https://github.com/tuigreet/tuigreet/archive/refs/tags/${version}.tar.gz" ;;
+    greetd)   url="https://git.sr.ht/~kennylevinsen/greetd/archive/${version}.tar.gz" ;;
+    *) echo "ERROR: unknown package '${name}' (no upstream URL configured)" >&2; exit 1 ;;
+esac
+
 echo ">> Downloading ${tarball}"
-curl -fsSL --retry 3 -o "${work}/SOURCES/${tarball}" \
-    "https://github.com/tuigreet/tuigreet/archive/refs/tags/${version}.tar.gz"
+curl -fsSL --retry 3 -o "${work}/SOURCES/${tarball}" "${url}"
+
+# Auxiliary sources kept beside a spec in its own subdirectory.
+spec_dir="$(dirname "${spec}")"
+if [ "${spec_dir}" != "${repo_root}" ]; then
+    find "${spec_dir}" -maxdepth 1 -type f ! -name '*.spec' -exec cp -p {} "${work}/SOURCES/" \;
+fi
 
 echo ">> Verifying checksum"
 expected="$(awk -v f="${tarball}" '$2 == f {print $1}' "${repo_root}/sources.sha256")"
